@@ -45,7 +45,8 @@ if (-not (Test-Path $EnvPath)) {
     $EscapedPassword = $PlainPassword.Replace('\','\\').Replace('"','\"')
     $PlainPassword = $null
     $SecretBytes = New-Object byte[] 48
-    [Security.Cryptography.RandomNumberGenerator]::Fill($SecretBytes)
+    $Rng = New-Object Security.Cryptography.RNGCryptoServiceProvider
+    try { $Rng.GetBytes($SecretBytes) } finally { $Rng.Dispose() }
     $Secret = [Convert]::ToBase64String($SecretBytes).TrimEnd('=').Replace('+','-').Replace('/','_')
     [Array]::Clear($SecretBytes,0,$SecretBytes.Length)
     $EnvContent = @"
