@@ -83,10 +83,6 @@ if (-not $pythonReady -or -not $nodeReady) {
     }
     Write-Host "Prerequisites are ready. Continuing setup without restarting..." -ForegroundColor Green
 }
-py -3.11 --version *> $null; $pythonReady = ($LASTEXITCODE -eq 0) }
-    $nodeReady = (Test-Command "node") -and (Test-Command "npm")
-    if (-not $pythonReady -or -not $nodeReady) { throw "Python or Node.js is not available yet. Restart Windows and rerun this BAT file." }
-}
 py -3.11 --version
 node --version
 npm --version
