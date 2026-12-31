@@ -15,14 +15,14 @@ Designed to start on Windows 11 with 8 GB RAM and CPU-only hardware. Agents shar
 - Optional: Ollama for local language-model inference
 - FFmpeg (needed in a later video-rendering milestone)
 
-## Quick start (Windows)
-1. Install Python 3.11+ and Node.js LTS.
-2. Open PowerShell in the repository folder.
-3. Run: `powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1`
-4. Run: `powershell -ExecutionPolicy Bypass -File .\scripts\build-ui.ps1` to build the website.
-5. Copy `.env.example` to `.env`, then set a private Login ID, a strong Password and a random `TAKNA_AUTH_SECRET` of at least 32 characters. Never commit `.env`.
-6. Run: `powershell -ExecutionPolicy Bypass -File .\scripts\start.ps1`
-7. Open http://127.0.0.1:8000. Use Owner Login to enter the private workspace.
+## Quick start (fresh Windows)
+1. Install Git for Windows if it is not already installed.
+2. Clone this repository and enter its folder: `git clone https://github.com/Sibay12/TAKNA-AUTOMATION.git` then `cd TAKNA-AUTOMATION`.
+3. Run the master setup: `powershell -ExecutionPolicy Bypass -File .\SETUP-TAKNA-WINDOWS.ps1`. It checks/installs prerequisites where winget is available, installs Python and frontend packages, builds the UI, and creates a local private `.env` login if one does not exist.
+4. Start the server: `powershell -ExecutionPolicy Bypass -File .\scripts\start.ps1`.
+5. Open http://127.0.0.1:8000. Use Owner Login to enter the private workspace.
+
+Full clean-install guide: [docs/FRESH-WINDOWS-SETUP.md](docs/FRESH-WINDOWS-SETUP.md). Never upload `.env`.
 
 ## 3D conference UI prototype
 The `web/` folder contains the public multi-page website (Home, About, Capabilities, TAKNA AI, Products, Skills, Downloads, Projects, Contact), owner login, a Three.js procedural avatar placeholder, agent selector, task submission form and Admin Panel.
