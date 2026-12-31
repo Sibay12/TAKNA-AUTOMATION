@@ -22,7 +22,7 @@ Designed to start on Windows 11 with 8 GB RAM and CPU-only hardware. Agents shar
 4. Open http://127.0.0.1:8000/docs
 
 ## 3D conference UI prototype
-The `web/` folder contains a lightweight Three.js avatar placeholder, agent selector, typing indicator, and task submission form.
+The `web/` folder contains a lightweight Three.js procedural avatar placeholder, agent selector, typing indicator, task submission form, private login gate, and Admin Panel.
 - Start the API with `scripts\\start.ps1`.
 - In another PowerShell window run `scripts\\start-ui.ps1` (requires Node.js LTS).
 - Edit the 3D placeholder in `web/src/avatar.js`; see `docs/3D-AVATAR-EDITING.md`.
@@ -39,6 +39,9 @@ The UI includes an Admin Panel tab for YouTube, Facebook Page, Instagram, WhatsA
 - `POST /tasks` — create a task for CEO-led delegation
 
 ## Safety and privacy
+- Single-owner Login ID + Password gate; no public registration or guest access.
+- Protected API routes use a signed HttpOnly SameSite=Strict cookie with a 12-hour expiry.
+- Python API and WhatsApp bridge bind to loopback; Cloudflare should expose only the built UI/API origin on port 8000.
 - Runs locally by default; no API keys are included.
 - Never commit passwords, tokens, WhatsApp session files, or personal data.
 - External publishing, messaging, destructive file actions, and account changes must require explicit approval.
