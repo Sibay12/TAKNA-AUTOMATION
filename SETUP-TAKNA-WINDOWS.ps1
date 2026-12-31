@@ -24,7 +24,7 @@ $pythonReady = $false
 if (Test-Command "py") { & py -3.11 --version *> $null; $pythonReady = ($LASTEXITCODE -eq 0) }
 $nodeReady = (Test-Command "node") -and (Test-Command "npm")
 if (-not $pythonReady -or -not $nodeReady) {
-    if (-not (Test-Command "winget")) { throw "Python 3.11 और Node.js LTS इंस्टॉल करें। winget नहीं मिला; फिर यह setup file दोबारा चलाएँ।" }
+    if (-not (Test-Command "winget")) { throw "Install Python 3.11 and Node.js LTS manually, then rerun this setup file." }
     if (-not $pythonReady) { winget install --id Python.Python.3.11 -e --scope user --accept-package-agreements --accept-source-agreements; if ($LASTEXITCODE -ne 0) { throw "Python installation failed." } }
     if (-not $nodeReady) { winget install --id OpenJS.NodeJS.LTS -e --scope user --accept-package-agreements --accept-source-agreements; if ($LASTEXITCODE -ne 0) { throw "Node.js installation failed." } }
     Write-Host "Prerequisites installed. Close PowerShell, open a new window, and rerun this file." -ForegroundColor Green
