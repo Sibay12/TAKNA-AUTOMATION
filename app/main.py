@@ -74,6 +74,9 @@ class LoginRequest(BaseModel):
 class TaskRequest(BaseModel):
     prompt: str = Field(min_length=3, max_length=4000)
     requested_by: str = Field(default="USER", max_length=80)
+class ChatRequest(BaseModel):
+    message: str = Field(min_length=1, max_length=4000)
+    agent: str = Field(default="ALEX", min_length=2, max_length=40)
 class PublishingRequest(BaseModel):
     title: str = Field(min_length=1, max_length=200)
     video_path: str = Field(min_length=1, max_length=1000)
@@ -151,6 +154,34 @@ def logout(response: Response, _=Depends(require_login)):
 @app.get("/agents")
 def list_agents(_=Depends(require_login)):
     return {"count": len(AGENTS), "agents": AGENTS}
+
+@app.post("/chat")
+def chat(request: ChatRequest, _=Depends(require_login)):
+    api_key = os.getenv("OPENROUTER_API_KEY", "").strip()
+    base_url = os.getenv("OPENROUTER_BASE_URL", "http://127.0.0.1:20128/v1").strip().rstrip("/")
+    model = os.getenv("OPENROUTER_MODEL", "auto").strip()
+    if not api_key:
+        raise HTTPException(status_code=503, detail="OmniRoute API key missing. Set OPENROUTER_API_KEY in .env and restart TAKNA AI.")
+    agent = next((item for item in AGENTS if item.get("name", "").upper() == request.agent.upper()), None)
+    if not agent:
+        raise HTTPException(status_code=404, detail="Unknown AI agent.")
+    system_prompt = "You are " + agent["name"] + ", " + agent["role"] + ", in TAKNA AI. Reply in Hindi by default unless the owner asks for another language. Be accurate and do not claim actions you did not perform."
+    payload = json.dumps({"model": model, "messages": [{"role":"system","content":system_prompt},{"role":"user","content":request.message}],"temperature":0.7}).encode("utf-8")
+    outbound = urllib.request.Request(base_url + "/chat/completions", data=payload, method="POST", headers={"Authorization":"Bearer "+api_key,"Content-Type":"application/json"})
+    try:
+        with urllib.request.urlopen(outbound, timeout=90) as result:
+            data = json.loads(result.read().decode("utf-8"))
+        reply = data["choices"][0]["message"]["content"]
+        if isinstance(reply, list):
+            reply = " ".join(part.get("text", "") for part in reply if isinstance(part, dict))
+        return {"agent":agent["name"],"model":data.get("model",model),"reply":str(reply)}
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="replace")[:1200]
+        raise HTTPException(status_code=502, detail="OmniRoute request failed: "+detail) from exc
+    except (urllib.error.URLError, TimeoutError) as exc:
+        raise HTTPException(status_code=503, detail="OmniRoute is unreachable. Start OmniRoute and verify its local port/API key.") from exc
+    except (KeyError, IndexError, TypeError, ValueError) as exc:
+        raise HTTPException(status_code=502, detail="Unexpected response from OmniRoute.") from exc
 
 @app.get("/tasks")
 def list_tasks(limit: int = 50, _=Depends(require_login)):
