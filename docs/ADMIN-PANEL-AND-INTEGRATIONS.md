@@ -34,3 +34,22 @@ Copy .env.example to .env and fill values locally. Keep .env out of Git. For hos
 
 ## Publishing
 The current publishing queue records jobs and selected platforms. It does not upload videos yet. Implement provider-specific OAuth adapters and upload resumable video jobs before enabling automatic publishing. Require explicit user approval before first publishing to each account and offer a review/preview step.
+
+
+## OmniRoute AI gateway (TAKNA AI chat)
+
+TAKNA AI uses OmniRoute as its OpenAI-compatible gateway. Start OmniRoute on the same Windows PC as TAKNA AI and open its local dashboard at http://localhost:20128. In OmniRoute, connect at least one upstream provider/model and create an OmniRoute API key. A gateway key by itself does not provide model access; upstream provider credentials, free-tier eligibility, quotas and provider terms still apply.
+
+Add these values to the private local `.env` file (not to GitHub):
+
+```dotenv
+OPENROUTER_BASE_URL=http://127.0.0.1:20128/v1
+OPENROUTER_API_KEY=PASTE_THE_KEY_CREATED_IN_OMNIROUTE
+OPENROUTER_MODEL=auto
+```
+
+Restart TAKNA AI after saving the file. The owner-only `POST /chat` endpoint sends agent messages to `/chat/completions` on the configured gateway. The gateway must remain running while TAKNA AI is using it. If you use a different port, update `OPENROUTER_BASE_URL` to match OmniRoute's displayed local endpoint. Never share or commit the key.
+
+## Agent text-to-speech
+
+Agent replies are read using the browser's built-in Speech Synthesis engine, with a Hindi locale preference and individual rate/pitch profiles per agent. The actual voice names available depend on the operating system, browser and installed language voices. Different profile settings do not guarantee 30 unique human voices. For guaranteed distinct neural voices, connect a dedicated TTS provider and configure one voice ID per agent; that provider and its credentials are not included in this browser-only implementation.
