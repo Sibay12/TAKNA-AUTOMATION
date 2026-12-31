@@ -30,3 +30,6 @@ Sessions are signed, HttpOnly, SameSite=Strict and expire after 12 hours. Logout
 
 ## Important limitations
 This is a single-owner password gate, not an audited enterprise identity system. Add Cloudflare Access policies and edge rate limiting before treating it as internet-facing. Do not share credentials or reuse a weak password.
+
+## LAN-first rollout
+Use [LOCAL-LAN-TESTING.md](LOCAL-LAN-TESTING.md) to test on the host PC and trusted home Wi-Fi before configuring Cloudflare Tunnel. The server listens on `0.0.0.0:8000` for LAN access, while the tunnel should still target `http://127.0.0.1:8000`. Do not port-forward the app ports on the router.
