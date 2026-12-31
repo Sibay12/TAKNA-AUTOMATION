@@ -80,7 +80,7 @@ class PublishingRequest(BaseModel):
     platforms: list[str] = Field(min_length=1, max_length=3)
 class ContactRequest(BaseModel):
     name: str = Field(min_length=2, max_length=100)
-    phone: str = Field(min_length=8, max_length=20, pattern=r"^[+0-9()\\- ]{8,20}$")
+    phone: str = Field(min_length=8, max_length=20, pattern=r"^[+0-9() -]{8,20}$")
     message: str = Field(min_length=5, max_length=2000)
     consent: bool
 
