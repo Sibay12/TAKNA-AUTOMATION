@@ -3,6 +3,13 @@
   "version": "0.1.0",
   "private": true,
   "type": "commonjs",
-  "scripts": { "start": "node server.js" },
-  "dependencies": { "cors": "^2.8.5", "express": "^4.21.2", "whatsapp-web.js": "^1.26.0" }
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "whatsapp-web.js": "^1.26.0",
+    "dotenv": "^16.4.7"
+  }
 }
