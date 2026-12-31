@@ -42,6 +42,8 @@ def init_db():
         conn.execute("""CREATE TABLE IF NOT EXISTS tasks (
             id TEXT PRIMARY KEY, prompt TEXT NOT NULL, requested_by TEXT NOT NULL,
             status TEXT NOT NULL, created_at TEXT NOT NULL)""")
+    with db() as conn:
+        conn.execute("""CREATE TABLE IF NOT EXISTS contact_enquiries (id TEXT PRIMARY KEY, name TEXT NOT NULL, phone TEXT NOT NULL, message TEXT NOT NULL, created_at TEXT NOT NULL)""")
     init_publishing_db(DB_PATH)
 
 @app.on_event("startup")
@@ -76,6 +78,11 @@ class PublishingRequest(BaseModel):
     title: str = Field(min_length=1, max_length=200)
     video_path: str = Field(min_length=1, max_length=1000)
     platforms: list[str] = Field(min_length=1, max_length=3)
+class ContactRequest(BaseModel):
+    name: str = Field(min_length=2, max_length=100)
+    phone: str = Field(min_length=8, max_length=20, pattern=r"^[+0-9()\\- ]{8,20}$")
+    message: str = Field(min_length=5, max_length=2000)
+    consent: bool
 
 
 def whatsapp_bridge_request(path: str, method: str = "GET"):
@@ -160,6 +167,22 @@ def create_task(task: TaskRequest, _=Depends(require_login)):
         conn.execute("INSERT INTO tasks(id,prompt,requested_by,status,created_at) VALUES(?,?,?,?,?)",
             (task_id, task.prompt, task.requested_by, "queued", created_at))
     return {"id": task_id, "status": "queued", "assigned_to": "ALEX", "message": "कार्य कतार में जोड़ा गया है।"}
+
+@app.post("/contact", status_code=201)
+def submit_contact(request: ContactRequest):
+    if not request.consent:
+        raise HTTPException(status_code=400, detail="कृपया संपर्क की सहमति दें।")
+    enquiry_id = str(uuid4())
+    created_at = datetime.now(timezone.utc).isoformat()
+    with db() as conn:
+        conn.execute("INSERT INTO contact_enquiries(id,name,phone,message,created_at) VALUES(?,?,?,?,?)", (enquiry_id, request.name.strip(), request.phone.strip(), request.message.strip(), created_at))
+    return {"status": "received", "id": enquiry_id}
+
+@app.get("/contact/enquiries")
+def list_contact_enquiries(_=Depends(require_login)):
+    with db() as conn:
+        rows = conn.execute("SELECT id,name,phone,message,created_at FROM contact_enquiries ORDER BY created_at DESC LIMIT 200").fetchall()
+    return {"enquiries": [dict(row) for row in rows]}
 
 @app.get("/integrations/status")
 def integrations_status(_=Depends(require_login)):
