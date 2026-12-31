@@ -43,6 +43,7 @@ The private UI includes an Admin Panel for YouTube, Facebook Page, Instagram, Wh
 - Protected API routes use a signed HttpOnly SameSite=Strict cookie with a 12-hour expiry.
 - Python API and WhatsApp bridge bind to loopback; Cloudflare should expose only the built UI/API origin on port 8000.
 - Runs locally by default; no API keys are included.
+- Public website pages are available without logging in; private workspace APIs require the signed owner session.
 - Never commit passwords, tokens, WhatsApp session files, or personal data.
 - External publishing, messaging, destructive file actions, and account changes must require explicit approval.
 - Optional WhatsApp personal-account QR bridge is provided as an unofficial integration; see docs/WHATSAPP-WEB-PAIRING.md. It is limited to one configured recipient and may risk account restrictions.
