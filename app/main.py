@@ -1,11 +1,12 @@
 from __future__ import annotations
-import hashlib, hmac, json, os, secrets, sqlite3, time
+import hashlib, hmac, json, os, secrets, sqlite3, time, urllib.error, urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
 from dotenv import load_dotenv
 from fastapi import Cookie, Depends, FastAPI, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from app.integrations import integration_status
 from app.publishing import create_job, init_publishing_db
@@ -76,6 +77,43 @@ class PublishingRequest(BaseModel):
     video_path: str = Field(min_length=1, max_length=1000)
     platforms: list[str] = Field(min_length=1, max_length=3)
 
+
+def whatsapp_bridge_request(path: str, method: str = "GET"):
+    request = urllib.request.Request("http://127.0.0.1:3031" + path, method=method)
+    try:
+        with urllib.request.urlopen(request, timeout=10) as result:
+            return json.loads(result.read().decode("utf-8")), result.status
+    except urllib.error.HTTPError as exc:
+        try:
+            payload = json.loads(exc.read().decode("utf-8"))
+        except Exception:
+            payload = {"error": "WhatsApp bridge returned an error."}
+        return payload, exc.code
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail="WhatsApp bridge unavailable. Start scripts/start-whatsapp.ps1. " + str(exc)) from exc
+
+@app.get("/whatsapp/status")
+def whatsapp_status(_=Depends(require_login)):
+    payload, status = whatsapp_bridge_request("/status")
+    if status >= 400:
+        raise HTTPException(status_code=status, detail=payload.get("error", "Bridge error"))
+    return payload
+
+@app.get("/whatsapp/qr")
+def whatsapp_qr(_=Depends(require_login)):
+    payload, status = whatsapp_bridge_request("/qr")
+    if status >= 400:
+        raise HTTPException(status_code=status, detail=payload.get("error", "QR unavailable"))
+    from fastapi.responses import JSONResponse
+    return JSONResponse(payload, status_code=status)
+
+@app.post("/whatsapp/logout")
+def whatsapp_logout(_=Depends(require_login)):
+    payload, status = whatsapp_bridge_request("/logout", "POST")
+    if status >= 400:
+        raise HTTPException(status_code=status, detail=payload.get("error", "Logout failed"))
+    return payload
+
 @app.get("/health")
 def health():
     return {"status": "ok", "project": "TAKNA-AUTOMATION", "access": "private-login"}
@@ -133,3 +171,8 @@ def queue_publishing(request: PublishingRequest, _=Depends(require_login)):
         return create_job(DB_PATH, request.title, request.video_path, request.platforms)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+# Serve the built UI from the same private origin when web/dist exists.
+WEB_DIST = ROOT / "web" / "dist"
+if WEB_DIST.is_dir():
+    app.mount("/", StaticFiles(directory=WEB_DIST, html=True), name="private-ui")
