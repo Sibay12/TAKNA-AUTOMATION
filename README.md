@@ -29,6 +29,9 @@ The `web/` folder contains a lightweight Three.js avatar placeholder, agent sele
 
 This is a procedural 3D-style placeholder, not a realistic rigged human avatar. Real GLB/GLTF models, facial blendshapes, TTS-driven viseme lip-sync, and live multi-agent conference audio are future milestones.
 
+## Admin Panel and integrations
+The UI includes an Admin Panel tab for YouTube, Facebook Page, Instagram, WhatsApp, OpenRouter and Ollama setup readiness, plus a local publishing queue. The current integration endpoint reports configuration only; OAuth sign-in, token storage and actual social uploads are not yet implemented. See `docs/ADMIN-PANEL-AND-INTEGRATIONS.md` and `docs/INTEGRATION-ROADMAP.md`.
+
 ## API
 - `GET /health` — service health
 - `GET /agents` — list the 30 core agents
