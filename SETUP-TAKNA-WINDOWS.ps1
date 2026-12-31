@@ -19,11 +19,14 @@ function Install-NodeLts {
         } catch { Write-Warning "winget Node.js install failed; trying official Node.js installer." }
     }
     if ($WingetOK) { return }
-    $Arch = [Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString()
-    if ($Arch -ne "X64" -and $Arch -ne "Arm64") { throw "Automatic Node.js installation supports Windows x64 and ARM64 only. Install Node.js LTS manually." }
-    $NodeArch = if ($Arch -eq "Arm64") { "arm64" } else { "x64" }
+    $Arch = $env:PROCESSOR_ARCHITECTURE
+    if ($env:PROCESSOR_ARCHITEW6432) { $Arch = $env:PROCESSOR_ARCHITEW6432 }
+    if ($Arch -eq "ARM64") { $NodeArch = "arm64" }
+    elseif ([Environment]::Is64BitOperatingSystem) { $NodeArch = "x64" }
+    else { throw "Automatic Node.js installation supports 64-bit Windows only. Install Node.js LTS manually." }
     $TempMsi = Join-Path $env:TEMP ("node-lts-" + [Guid]::NewGuid().ToString("N") + ".msi")
     try {
+        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
         $Index = Invoke-RestMethod -Uri "https://nodejs.org/dist/index.json" -TimeoutSec 60
         $Release = $Index | Where-Object { $_.lts } | Select-Object -First 1
         if (-not $Release) { throw "Could not identify the current Node.js LTS release." }
