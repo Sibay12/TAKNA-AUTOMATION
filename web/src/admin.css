@@ -4,3 +4,6 @@
 main:has(#admin-panel:not(.hidden)){display:block}
 
 .wa-pair{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin:16px 0}.wa-pair canvas{background:#fff;border-radius:10px;max-width:100%}.wa-pair strong{font-size:13px}.wa-pair p{font-size:11px;color:#a8bad2}
+
+
+.admin-panel{background:#070d1c;color:#edf4ff;border:1px solid #264b7a;border-radius:12px;box-shadow:0 0 35px #144c9b33}.admin-card,.integration-card{background:linear-gradient(145deg,#111f3b,#0b1428)!important;border-color:#2a4b79!important;color:#eaf2ff}.admin-tabs button.active{background:linear-gradient(110deg,#0bdde9,#7052ee)!important;color:#06111d!important}.admin-head h1,.admin-card h2,.integration-card h3{color:#f1f6ff}.admin-card p,.integration-card p{color:#9db3d1}
