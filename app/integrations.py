@@ -32,10 +32,10 @@ PROVIDERS = {
         "note": "Pair one personal WhatsApp account by scanning the local QR code. Delivery is restricted to the configured target number."
     },
     "openrouter": {
-        "label": "OpenRouter",
-        "env": ["OPENROUTER_API_KEY"],
+        "label": "OmniRoute Gateway",
+        "env": ["OPENROUTER_API_KEY", "OPENROUTER_BASE_URL"],
         "scopes": [],
-        "note": "Optional model-provider API key."
+        "note": "OmniRoute local OpenAI-compatible gateway. Connect at least one upstream provider/model inside OmniRoute first."
     },
     "ollama": {
         "label": "Ollama (local)",
