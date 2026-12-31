@@ -56,6 +56,17 @@ if (-not (Test-Path $EnvPath)) {
     try { $PlainPassword = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($Bstr) } finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($Bstr) }
     $EscapedPassword = $PlainPassword.Replace('\','\\').Replace('"','\"')
     $PlainPassword = $null
+
+    Write-Host "Optional: enter an OpenRouter API key if you already have one. Press Enter to skip." -ForegroundColor Cyan
+    $ApiSecure = Read-Host "OpenRouter API key (optional)" -AsSecureString
+    $ApiKey = ""
+    if ($ApiSecure.Length -gt 0) {
+        $ApiBstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($ApiSecure)
+        try { $ApiKey = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ApiBstr) } finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ApiBstr) }
+    }
+    $EscapedApiKey = $ApiKey.Replace('\','\\').Replace('"','\"')
+    $ApiKey = $null
+
     $SecretBytes = New-Object byte[] 48
     $Rng = New-Object Security.Cryptography.RNGCryptoServiceProvider
     try { $Rng.GetBytes($SecretBytes) } finally { $Rng.Dispose() }
@@ -77,12 +88,13 @@ META_REDIRECT_URI=http://127.0.0.1:8000/oauth/meta/callback
 WHATSAPP_TARGET_NUMBER=
 WHATSAPP_BRIDGE_PORT=3031
 WHATSAPP_VIDEO_DIR=
-OPENROUTER_API_KEY=
+OPENROUTER_API_KEY="$EscapedApiKey"
 TAKNA_DATA_DIR=
 "@
     $Utf8NoBom = New-Object System.Text.UTF8Encoding($false)
     [System.IO.File]::WriteAllText($EnvPath,$EnvContent,$Utf8NoBom)
     $EscapedPassword = $null
+    $EscapedApiKey = $null
     $Secret = $null
     Write-Host "Private .env created. Do not upload it." -ForegroundColor Green
 } else { Write-Host "Existing .env found. It was left unchanged." -ForegroundColor Yellow }
