@@ -25,11 +25,11 @@ PROVIDERS = {
         "scopes": ["instagram_basic", "instagram_content_publish", "pages_show_list"],
         "note": "A professional Instagram account linked to a Facebook Page and approved Meta permissions are required."
     },
-    "whatsapp": {
-        "label": "WhatsApp",
-        "env": ["WHATSAPP_ACCESS_TOKEN", "WHATSAPP_PHONE_NUMBER_ID"],
+    "whatsapp_web": {
+        "label": "WhatsApp Web (QR)",
+        "env": ["WHATSAPP_TARGET_NUMBER"],
         "scopes": [],
-        "note": "WhatsApp Business Platform credentials and applicable messaging rules are required."
+        "note": "Pair one personal WhatsApp account by scanning the local QR code. Delivery is restricted to the configured target number."
     },
     "openrouter": {
         "label": "OpenRouter",
