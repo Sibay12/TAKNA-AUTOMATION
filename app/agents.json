@@ -1,0 +1,242 @@
+[
+  {
+    "id": 1,
+    "name": "ALEX",
+    "role": "AI CEO / overall manager",
+    "language": "hi",
+    "status": "active",
+    "requires_approval": false
+  },
+  {
+    "id": 2,
+    "name": "SOPHIA",
+    "role": "Personal secretary",
+    "language": "hi",
+    "status": "active",
+    "requires_approval": false
+  },
+  {
+    "id": 3,
+    "name": "MAX",
+    "role": "Operations manager",
+    "language": "hi",
+    "status": "active",
+    "requires_approval": false
+  },
+  {
+    "id": 4,
+    "name": "ATLAS",
+    "role": "Agent manager",
+    "language": "hi",
+    "status": "active",
+    "requires_approval": false
+  },
+  {
+    "id": 5,
+    "name": "ORION",
+    "role": "Approvals and policy",
+    "language": "hi",
+    "status": "active",
+    "requires_approval": false
+  },
+  {
+    "id": 6,
+    "name": "NOVA",
+    "role": "Ideas and concepts",
+    "language": "hi",
+    "status": "active",
+    "requires_approval": false
+  },
+  {
+    "id": 7,
+    "name": "STORY",
+    "role": "Script and story writer",
+    "language": "hi",
+    "status": "active",
+    "requires_approval": false
+  },
+  {
+    "id": 8,
+    "name": "DIRECTOR",
+    "role": "Film director and storyboard",
+    "language": "hi",
+    "status": "active",
+    "requires_approval": false
+  },
+  {
+    "id": 9,
+    "name": "SCOUT",
+    "role": "Visual and factual research",
+    "language": "hi",
+    "status": "active",
+    "requires_approval": false
+  },
+  {
+    "id": 10,
+    "name": "PIXEL",
+    "role": "Images and thumbnails",
+    "language": "hi",
+    "status": "active",
+    "requires_approval": false
+  },
+  {
+    "id": 11,
+    "name": "MOTION",
+    "role": "Video scene production",
+    "language": "hi",
+    "status": "active",
+    "requires_approval": false
+  },
+  {
+    "id": 12,
+    "name": "VOX",
+    "role": "Hindi voice and dialogue",
+    "language": "hi",
+    "status": "active",
+    "requires_approval": false
+  },
+  {
+    "id": 13,
+    "name": "BEAT",
+    "role": "Music and sound effects",
+    "language": "hi",
+    "status": "active",
+    "requires_approval": false
+  },
+  {
+    "id": 14,
+    "name": "EDITOR",
+    "role": "Video editing",
+    "language": "hi",
+    "status": "active",
+    "requires_approval": false
+  },
+  {
+    "id": 15,
+    "name": "CHROMA",
+    "role": "Color grading",
+    "language": "hi",
+    "status": "active",
+    "requires_approval": false
+  },
+  {
+    "id": 16,
+    "name": "VFX",
+    "role": "Visual effects",
+    "language": "hi",
+    "status": "active",
+    "requires_approval": false
+  },
+  {
+    "id": 17,
+    "name": "AUDITOR",
+    "role": "Quality assurance",
+    "language": "hi",
+    "status": "active",
+    "requires_approval": false
+  },
+  {
+    "id": 18,
+    "name": "CODER",
+    "role": "Software engineer",
+    "language": "hi",
+    "status": "active",
+    "requires_approval": false
+  },
+  {
+    "id": 19,
+    "name": "DEBUGGER",
+    "role": "Bug fixing",
+    "language": "hi",
+    "status": "active",
+    "requires_approval": false
+  },
+  {
+    "id": 20,
+    "name": "ARCHITECT",
+    "role": "System architecture",
+    "language": "hi",
+    "status": "active",
+    "requires_approval": false
+  },
+  {
+    "id": 21,
+    "name": "DEVOPS",
+    "role": "Deployment and backups",
+    "language": "hi",
+    "status": "active",
+    "requires_approval": false
+  },
+  {
+    "id": 22,
+    "name": "SENTINEL",
+    "role": "Security and access",
+    "language": "hi",
+    "status": "active",
+    "requires_approval": true
+  },
+  {
+    "id": 23,
+    "name": "RESEARCHER",
+    "role": "Internet research and fact checking",
+    "language": "hi",
+    "status": "active",
+    "requires_approval": false
+  },
+  {
+    "id": 24,
+    "name": "SEO",
+    "role": "Search optimization",
+    "language": "hi",
+    "status": "active",
+    "requires_approval": false
+  },
+  {
+    "id": 25,
+    "name": "PUBLISHER",
+    "role": "Approved publishing",
+    "language": "hi",
+    "status": "active",
+    "requires_approval": true
+  },
+  {
+    "id": 26,
+    "name": "COMMUNITY",
+    "role": "Community response drafts",
+    "language": "hi",
+    "status": "active",
+    "requires_approval": true
+  },
+  {
+    "id": 27,
+    "name": "ANALYST",
+    "role": "Metrics and analytics",
+    "language": "hi",
+    "status": "active",
+    "requires_approval": false
+  },
+  {
+    "id": 28,
+    "name": "REPORTER",
+    "role": "Reports and files",
+    "language": "hi",
+    "status": "active",
+    "requires_approval": false
+  },
+  {
+    "id": 29,
+    "name": "WHATSAPP",
+    "role": "Approved WhatsApp delivery",
+    "language": "hi",
+    "status": "active",
+    "requires_approval": true
+  },
+  {
+    "id": 30,
+    "name": "COORDINATOR",
+    "role": "Conference coordination",
+    "language": "hi",
+    "status": "active",
+    "requires_approval": false
+  }
+]
