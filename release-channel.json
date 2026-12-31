@@ -1,7 +1,7 @@
 {
   "channel": "stable",
-  "version": "0.4.0",
-  "status": "FINAL",
+  "version": "0.4.0-rc1",
+  "status": "PREPARING",
   "branch": "main",
   "update_policy": "final-only",
   "preserve": [
@@ -9,5 +9,5 @@
     "data/",
     "whatsapp-web/.session/"
   ],
-  "notes": "Only publish status FINAL after CI and release verification pass. The updater must refuse non-FINAL manifests."
+  "notes": "Candidate update channel. Change status to FINAL only after Windows updater and CI validation pass."
 }
