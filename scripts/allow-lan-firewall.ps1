@@ -1,4 +1,6 @@
 $ErrorActionPreference = "Stop"
+$ProjectRoot = Split-Path -Parent $PSScriptRoot
+Set-Location $ProjectRoot
 # Run PowerShell as Administrator. This allows port 8000 only on the Private
 # Windows network profile; it does not create any router port-forwarding.
 $ruleName = "TAKNA AI - Private LAN TCP 8000"
