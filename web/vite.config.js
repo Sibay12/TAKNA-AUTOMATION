@@ -6,7 +6,8 @@ export default defineConfig({
   '/agents':{target:'http://127.0.0.1:8000'},
   '/tasks':{target:'http://127.0.0.1:8000'},
   '/integrations':{target:'http://127.0.0.1:8000'},
-  '/publishing':{target:'http://127.0.0.1:8000'}
+  '/publishing':{target:'http://127.0.0.1:8000'},
+  '/whatsapp':{target:'http://127.0.0.1:8000'}
  }},
  preview:{host:'127.0.0.1',port:4173,strictPort:true}
 });
