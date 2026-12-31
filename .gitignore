@@ -15,3 +15,6 @@ dist/
 build/
 .vscode/
 .idea/
+
+# WhatsApp Web linked-device session (never commit)
+whatsapp-web/.session/
