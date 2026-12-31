@@ -1,14 +1,10 @@
 from __future__ import annotations
-
-import json
-import os
-import sqlite3
+import hashlib, hmac, json, os, secrets, sqlite3, time
 from datetime import datetime, timezone
 from pathlib import Path
-from dotenv import load_dotenv
 from uuid import uuid4
-
-from fastapi import FastAPI, HTTPException
+from dotenv import load_dotenv
+from fastapi import Cookie, Depends, FastAPI, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from app.integrations import integration_status
@@ -16,88 +12,123 @@ from app.publishing import create_job, init_publishing_db
 
 ROOT = Path(__file__).resolve().parent.parent
 load_dotenv(ROOT / ".env")
-DATA_DIR = Path(os.environ.get("TAKNA_DATA_DIR", ROOT / "data"))
+DATA_DIR = Path(os.environ.get("TAKNA_DATA_DIR") or ROOT / "data")
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 DB_PATH = DATA_DIR / "takna_automation.db"
 AGENTS = json.loads((ROOT / "app" / "agents.json").read_text(encoding="utf-8"))
+LOGIN_ID = os.getenv("TAKNA_LOGIN_ID", "")
+LOGIN_PASSWORD = os.getenv("TAKNA_LOGIN_PASSWORD", "")
+AUTH_SECRET = os.getenv("TAKNA_AUTH_SECRET", "")
+COOKIE_NAME = "takna_session"
+SESSION_SECONDS = 12 * 60 * 60
+COOKIE_SECURE = os.getenv("TAKNA_COOKIE_SECURE", "false").lower() in {"1", "true", "yes"}
 
-app = FastAPI(title="TAKNA Autonomous AI Headquarters", version="0.2.0",
-              description="Local-first Hindi-ready multi-agent orchestration MVP")
-app.add_middleware(CORSMiddleware, allow_origins=["http://127.0.0.1:5173", "http://localhost:5173"], allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
-
+app = FastAPI(title="TAKNA Autonomous AI Headquarters", version="0.3.0",
+              description="Private local-first multi-agent workspace",
+              docs_url=None, redoc_url=None, openapi_url=None)
+app.add_middleware(CORSMiddleware,
+    allow_origins=["http://127.0.0.1:5173", "http://localhost:5173"],
+    allow_credentials=True, allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Content-Type"])
 
 def db():
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     return conn
 
-
 def init_db():
     with db() as conn:
         conn.execute("""CREATE TABLE IF NOT EXISTS tasks (
             id TEXT PRIMARY KEY, prompt TEXT NOT NULL, requested_by TEXT NOT NULL,
-            status TEXT NOT NULL, created_at TEXT NOT NULL
-        )""")
+            status TEXT NOT NULL, created_at TEXT NOT NULL)""")
     init_publishing_db(DB_PATH)
-
 
 @app.on_event("startup")
 def startup():
     init_db()
 
+def session_signature(timestamp: str) -> str:
+    return hmac.new(AUTH_SECRET.encode(), timestamp.encode(), hashlib.sha256).hexdigest()
 
+def valid_session(token: str | None) -> bool:
+    if not token or not AUTH_SECRET or len(AUTH_SECRET) < 32:
+        return False
+    try:
+        timestamp, signature = token.split(".", 1)
+        issued = int(timestamp)
+    except (ValueError, AttributeError):
+        return False
+    age = int(time.time()) - issued
+    return 0 <= age <= SESSION_SECONDS and secrets.compare_digest(signature, session_signature(timestamp))
+
+def require_login(takna_session: str | None = Cookie(default=None, alias=COOKIE_NAME)):
+    if not valid_session(takna_session):
+        raise HTTPException(status_code=401, detail="Login required.")
+
+class LoginRequest(BaseModel):
+    login_id: str = Field(min_length=1, max_length=120)
+    password: str = Field(min_length=1, max_length=300)
 class TaskRequest(BaseModel):
     prompt: str = Field(min_length=3, max_length=4000)
     requested_by: str = Field(default="USER", max_length=80)
-
-
 class PublishingRequest(BaseModel):
     title: str = Field(min_length=1, max_length=200)
     video_path: str = Field(min_length=1, max_length=1000)
     platforms: list[str] = Field(min_length=1, max_length=3)
 
-
 @app.get("/health")
 def health():
-    return {"status": "ok", "project": "TAKNA-AUTOMATION", "version": "0.1.0"}
+    return {"status": "ok", "project": "TAKNA-AUTOMATION", "access": "private-login"}
 
+@app.post("/auth/login")
+def login(request: LoginRequest, response: Response):
+    if not LOGIN_ID or not LOGIN_PASSWORD or not AUTH_SECRET or len(AUTH_SECRET) < 32:
+        raise HTTPException(status_code=503, detail="Configure TAKNA_LOGIN_ID, TAKNA_LOGIN_PASSWORD and 32+ character TAKNA_AUTH_SECRET in local .env.")
+    id_ok = secrets.compare_digest(request.login_id.encode(), LOGIN_ID.encode())
+    password_ok = secrets.compare_digest(request.password.encode(), LOGIN_PASSWORD.encode())
+    if not (id_ok and password_ok):
+        raise HTTPException(status_code=401, detail="Login ID या password सही नहीं है।")
+    timestamp = str(int(time.time()))
+    token = timestamp + "." + session_signature(timestamp)
+    response.set_cookie(key=COOKIE_NAME, value=token, max_age=SESSION_SECONDS,
+        httponly=True, secure=COOKIE_SECURE, samesite="strict", path="/")
+    return {"status": "ok", "login_id": LOGIN_ID, "expires_in": SESSION_SECONDS}
+
+@app.get("/auth/me")
+def who_am_i(_=Depends(require_login)):
+    return {"authenticated": True, "login_id": LOGIN_ID}
+
+@app.post("/auth/logout")
+def logout(response: Response, _=Depends(require_login)):
+    response.delete_cookie(COOKIE_NAME, path="/", httponly=True, secure=COOKIE_SECURE, samesite="strict")
+    return {"status": "logged_out"}
 
 @app.get("/agents")
-def list_agents():
+def list_agents(_=Depends(require_login)):
     return {"count": len(AGENTS), "agents": AGENTS}
 
-
 @app.get("/tasks")
-def list_tasks(limit: int = 50):
+def list_tasks(limit: int = 50, _=Depends(require_login)):
     limit = max(1, min(limit, 200))
     with db() as conn:
-        rows = conn.execute(
-            "SELECT id,prompt,requested_by,status,created_at FROM tasks ORDER BY created_at DESC LIMIT ?",
-            (limit,),
-        ).fetchall()
+        rows = conn.execute("SELECT id,prompt,requested_by,status,created_at FROM tasks ORDER BY created_at DESC LIMIT ?", (limit,)).fetchall()
     return {"tasks": [dict(row) for row in rows]}
 
-
 @app.post("/tasks", status_code=201)
-def create_task(task: TaskRequest):
+def create_task(task: TaskRequest, _=Depends(require_login)):
     task_id = str(uuid4())
     created_at = datetime.now(timezone.utc).isoformat()
     with db() as conn:
-        conn.execute(
-            "INSERT INTO tasks(id,prompt,requested_by,status,created_at) VALUES(?,?,?,?,?)",
-            (task_id, task.prompt, task.requested_by, "queued", created_at),
-        )
-    return {"id": task_id, "status": "queued",
-            "assigned_to": "ALEX", "message": "कार्य कतार में जोड़ा गया है।"}
-
+        conn.execute("INSERT INTO tasks(id,prompt,requested_by,status,created_at) VALUES(?,?,?,?,?)",
+            (task_id, task.prompt, task.requested_by, "queued", created_at))
+    return {"id": task_id, "status": "queued", "assigned_to": "ALEX", "message": "कार्य कतार में जोड़ा गया है।"}
 
 @app.get("/integrations/status")
-def integrations_status():
+def integrations_status(_=Depends(require_login)):
     return {"integrations": integration_status()}
 
-
 @app.post("/publishing/queue", status_code=201)
-def queue_publishing(request: PublishingRequest):
+def queue_publishing(request: PublishingRequest, _=Depends(require_login)):
     try:
         return create_job(DB_PATH, request.title, request.video_path, request.platforms)
     except ValueError as exc:
