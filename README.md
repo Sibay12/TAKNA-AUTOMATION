@@ -42,7 +42,7 @@ The UI includes an Admin Panel tab for YouTube, Facebook Page, Instagram, WhatsA
 - Runs locally by default; no API keys are included.
 - Never commit passwords, tokens, WhatsApp session files, or personal data.
 - External publishing, messaging, destructive file actions, and account changes must require explicit approval.
-- WhatsApp Web automation is not included in this MVP. Official integrations and platform rules must be evaluated before enabling delivery.
+- Optional WhatsApp personal-account QR bridge is provided as an unofficial integration; see docs/WHATSAPP-WEB-PAIRING.md. It is limited to one configured recipient and may risk account restrictions.
 
 ## Roadmap
 1. Local orchestration API and agent registry.
