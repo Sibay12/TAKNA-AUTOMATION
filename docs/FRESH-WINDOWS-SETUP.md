@@ -28,3 +28,11 @@ Security:
 - Do not forward port 8000 on your router.
 - Configure Cloudflare Tunnel only after local and LAN testing.
 - Ollama, model downloads, voice engines, realistic avatars, live WebRTC and real multi-agent video streams are separate integrations; this setup script does not install them.
+
+
+## Single-command bootstrap
+You can also open PowerShell and paste:
+
+    Set-ExecutionPolicy -Scope Process Bypass -Force; $u='https://raw.githubusercontent.com/Sibay12/TAKNA-AUTOMATION/main/BOOTSTRAP-TAKNA.ps1'; $p=Join-Path $env:TEMP 'BOOTSTRAP-TAKNA.ps1'; Invoke-WebRequest -Uri $u -OutFile $p -UseBasicParsing; & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $p
+
+This downloads the latest GitHub main ZIP, retries transient downloads, extracts to the current user's profile, runs the setup script, and starts the local server if setup succeeds. Retries are bounded; if a prerequisite install needs a Windows restart, rerun the same command after reboot.
