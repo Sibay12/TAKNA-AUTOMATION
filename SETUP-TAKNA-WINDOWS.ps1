@@ -3,6 +3,46 @@ $ErrorActionPreference = "Stop"
 $Root = $PSScriptRoot
 Set-Location $Root
 function Test-Command { param([string]$Name) return [bool](Get-Command $Name -ErrorAction SilentlyContinue) }
+function Refresh-ProcessPath {
+    $MachinePath = [Environment]::GetEnvironmentVariable("Path","Machine")
+    $UserPath = [Environment]::GetEnvironmentVariable("Path","User")
+    $env:Path = "$MachinePath;$UserPath;$env:Path"
+}
+function Install-NodeLts {
+    Write-Host "Installing Node.js LTS..." -ForegroundColor Cyan
+    $WingetOK = $false
+    if (Test-Command "winget") {
+        try {
+            winget install --id OpenJS.NodeJS.LTS -e --source winget --accept-package-agreements --accept-source-agreements --disable-interactivity
+            Refresh-ProcessPath
+            $WingetOK = (Test-Command "node") -and (Test-Command "npm")
+        } catch { Write-Warning "winget Node.js install failed; trying official Node.js installer." }
+    }
+    if ($WingetOK) { return }
+    $Arch = [Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString()
+    if ($Arch -ne "X64" -and $Arch -ne "Arm64") { throw "Automatic Node.js installation supports Windows x64 and ARM64 only. Install Node.js LTS manually." }
+    $NodeArch = if ($Arch -eq "Arm64") { "arm64" } else { "x64" }
+    $TempMsi = Join-Path $env:TEMP ("node-lts-" + [Guid]::NewGuid().ToString("N") + ".msi")
+    try {
+        $Index = Invoke-RestMethod -Uri "https://nodejs.org/dist/index.json" -TimeoutSec 60
+        $Release = $Index | Where-Object { $_.lts } | Select-Object -First 1
+        if (-not $Release) { throw "Could not identify the current Node.js LTS release." }
+        $Version = $Release.version
+        $MsiUrl = "https://nodejs.org/dist/$Version/node-$Version-$NodeArch.msi"
+        Invoke-WebRequest -Uri $MsiUrl -OutFile $TempMsi -UseBasicParsing -TimeoutSec 180
+        if (-not (Test-Path $TempMsi) -or (Get-Item $TempMsi).Length -lt 10000000) { throw "Node.js installer download was incomplete." }
+        $MsiArgs = "/i `"$TempMsi`" /qn /norestart"
+        $Process = Start-Process -FilePath "msiexec.exe" -ArgumentList $MsiArgs -Wait -PassThru
+        if ($Process.ExitCode -notin @(0,3010)) { throw "Node.js MSI installation failed with exit code $($Process.ExitCode)." }
+        Refresh-ProcessPath
+        $NodeDir = Join-Path $env:ProgramFiles "nodejs"
+        if (Test-Path $NodeDir) { $env:Path = "$NodeDir;$env:Path" }
+        if (-not ((Test-Command "node") -and (Test-Command "npm"))) { throw "Node.js installed but node/npm are not available in PATH. Sign out and back in, then rerun." }
+        Write-Host "Node.js LTS $Version installed successfully." -ForegroundColor Green
+    } finally {
+        if (Test-Path $TempMsi) { Remove-Item $TempMsi -Force -ErrorAction SilentlyContinue }
+    }
+}
 function Invoke-WithRetry {
     param([string]$Label,[scriptblock]$Action,[int]$Attempts=3)
     for ($Attempt=1; $Attempt -le $Attempts; $Attempt++) {
@@ -29,11 +69,8 @@ if (-not $pythonReady -or -not $nodeReady) {
         winget install --id Python.Python.3.11 -e --scope user --accept-package-agreements --accept-source-agreements
         if ($LASTEXITCODE -ne 0) { throw "Python installation failed." }
     }
-    if (-not $nodeReady) {
-        Write-Host "Installing Node.js LTS from the winget community source..." -ForegroundColor Cyan
-        winget install --id OpenJS.NodeJS.LTS -e --source winget --accept-package-agreements --accept-source-agreements
-        $NodeInstallExit = $LASTEXITCODE
-        $env:Path = [Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [Environment]::GetEnvironmentVariable("Path","User") + ";" + $env:Path
+    if (-not $nodeReady) { Install-NodeLts }
+    $env:Path = [Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [Environment]::GetEnvironmentVariable("Path","User") + ";" + $env:Path
         $nodeReady = (Test-Command "node") -and (Test-Command "npm")
         if (-not $nodeReady) {
             if ($NodeInstallExit -ne 0) { throw "Node.js LTS could not be installed by winget. Please install the official Node.js LTS Windows x64 installer, then rerun this BAT file." }
