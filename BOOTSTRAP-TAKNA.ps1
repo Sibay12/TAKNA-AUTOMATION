@@ -55,6 +55,15 @@ try {
         if ($LASTEXITCODE -ne 0) { throw "Setup retry failed. Review the last error above and rerun the same bootstrap command." }
     }
 
+    $FirewallScript = Join-Path $Project "scripts\allow-lan-firewall.ps1"
+    if (Test-Path $FirewallScript) {
+        try {
+            Write-Host "Configuring Windows Firewall for trusted Private LAN (TCP 8000)..." -ForegroundColor Cyan
+            & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $FirewallScript
+            if ($LASTEXITCODE -ne 0) { Write-Warning "Firewall rule was not applied. You can rerun scripts\\allow-lan-firewall.ps1 as Administrator." }
+        } catch { Write-Warning "Could not configure LAN firewall: $($_.Exception.Message)" }
+    }
+
     Write-Host "Starting TAKNA AI local server..." -ForegroundColor Green
     & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $Project "scripts\start.ps1")
 }
