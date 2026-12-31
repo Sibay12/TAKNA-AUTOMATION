@@ -1,9 +1,11 @@
+import QRCode from 'qrcode';
 const API='http://127.0.0.1:8000';
+const WA='http://127.0.0.1:3031';
 const providers=[
  {id:'youtube',name:'YouTube',desc:'Google OAuth · YouTube Data API v3',icon:'▶'},
  {id:'facebook',name:'Facebook Page',desc:'Meta OAuth · Page publishing',icon:'f'},
  {id:'instagram',name:'Instagram',desc:'Meta Graph API · Professional account',icon:'◎'},
- {id:'whatsapp',name:'WhatsApp',desc:'WhatsApp Business Platform',icon:'◉'},
+ {id:'whatsapp_web',name:'WhatsApp Web',desc:'Personal account · QR linked device',icon:'◉'},
  {id:'openrouter',name:'OpenRouter',desc:'Optional cloud AI model provider',icon:'◇'},
  {id:'ollama',name:'Ollama',desc:'Local AI model runtime',icon:'⌘'}
 ];
@@ -30,7 +32,7 @@ export function mountAdmin(){
   }
  }
  root.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>render(b.dataset.tab));
- content.onclick=e=>{const go=e.target.closest('[data-goto]');if(go){render(go.dataset.goto);return;}const btn=e.target.closest('[data-details]');if(!btn)return;const s=statuses.find(x=>x.id===btn.dataset.details);const box=root.querySelector('#provider-details');box.innerHTML=`<article class="admin-card"><h2>${btn.dataset.details.toUpperCase()} setup</h2><p>${s?.note||'Configure provider credentials on the server.'}</p><p><b>Required environment variables</b></p><code>${(s?.missing_fields||[]).join(', ')||'Credentials present; OAuth authorization still required'}</code><p>इन values को project की local .env file या server environment settings में रखें। इन्हें GitHub या इस browser form में paste न करें।</p></article>`;};
+ content.onclick=e=>{const go=e.target.closest('[data-goto]');if(go){render(go.dataset.goto);return;}const btn=e.target.closest('[data-details]');if(!btn)return;const s=statuses.find(x=>x.id===btn.dataset.details);const box=root.querySelector('#provider-details');if(btn.dataset.details==='whatsapp_web'){box.innerHTML=`<article class="admin-card"><h2>WhatsApp Web · QR pairing</h2><p>अपने मोबाइल में WhatsApp → Linked devices → Link a device खोलकर नीचे QR स्कैन करें।</p><div class="wa-pair"><canvas id="wa-qr"></canvas><div><strong id="wa-state">कनेक्शन की स्थिति जाँची जा रही है…</strong><p id="wa-target"></p><button class="secondary-btn" id="wa-refresh">Refresh QR / Status</button> <button class="secondary-btn" id="wa-logout">Logout</button><p id="wa-error"></p></div></div><small>एक ही configured recipient number पर वीडियो भेजे जाएँगे।</small></article>`;const refresh=async()=>{const stateEl=box.querySelector('#wa-state'),targetEl=box.querySelector('#wa-target'),canvas=box.querySelector('#wa-qr'),errorEl=box.querySelector('#wa-error');try{const sr=await fetch(WA+'/status');const st=await sr.json();targetEl.textContent='Configured recipient: +'+st.targetNumber;if(st.connected){stateEl.textContent='Connected · Sender: +'+(st.accountNumber||'linked account');canvas.style.display='none';}else{stateEl.textContent='WhatsApp not connected · '+st.state;canvas.style.display='block';const qrRes=await fetch(WA+'/qr');if(qrRes.ok){const q=await qrRes.json();await QRCode.toCanvas(canvas,q.qr,{width:230,margin:1});}else{errorEl.textContent='QR अभी तैयार नहीं है। कुछ सेकंड बाद Refresh दबाएँ।';}}}catch(err){stateEl.textContent='WhatsApp bridge उपलब्ध नहीं है';errorEl.textContent='पहले scripts/start-whatsapp.ps1 चलाएँ। '+err.message;}};box.querySelector('#wa-refresh').onclick=refresh;box.querySelector('#wa-logout').onclick=async()=>{try{await fetch(WA+'/logout',{method:'POST'});await refresh();}catch(err){box.querySelector('#wa-error').textContent=err.message;}};refresh();return;}box.innerHTML=`<article class="admin-card"><h2>${btn.dataset.details.toUpperCase()} setup</h2><p>${s?.note||'Configure provider credentials on the server.'}</p><p><b>Required environment variables</b></p><code>${(s?.missing_fields||[]).join(', ')||'Credentials present; OAuth authorization still pending'}</code><p>इन values को project की local .env file या server environment settings में रखें। इन्हें GitHub या इस browser form में paste न करें।</p></article>`;};
  root.querySelector('#admin-close').onclick=()=>{root.classList.add('hidden');document.querySelector('.meeting').classList.remove('hidden');};
  const open=()=>{root.classList.remove('hidden');document.querySelector('.meeting').classList.add('hidden');load();};
  document.querySelector('#admin-open').onclick=open;
