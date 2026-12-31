@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+!.env.example
+# Local data and sessions
+data/
+sessions/
+*.sqlite3
+*.db
+# Build/editor
+dist/
+build/
+.vscode/
+.idea/
