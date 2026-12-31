@@ -15,6 +15,15 @@ Designed to start on Windows 11 with 8 GB RAM and CPU-only hardware. Agents shar
 - Optional: Ollama for local language-model inference
 - FFmpeg (needed in a later video-rendering milestone)
 
+## One-command fresh Windows bootstrap
+Open PowerShell and paste this single command. It downloads the latest `main` ZIP from GitHub, retries failed downloads, extracts the project to `%USERPROFILE%\\TAKNA-AUTOMATION`, runs the master setup, and starts the local server when setup succeeds:
+
+```powershell
+Set-ExecutionPolicy -Scope Process Bypass -Force; $u='https://raw.githubusercontent.com/Sibay12/TAKNA-AUTOMATION/main/BOOTSTRAP-TAKNA.ps1'; $p=Join-Path $env:TEMP 'BOOTSTRAP-TAKNA.ps1'; Invoke-WebRequest -Uri $u -OutFile $p -UseBasicParsing; & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $p
+```
+
+The bootstrap uses bounded retries (3 attempts) for the source download and the setup script retries package installation/build steps. It does not loop forever. If Windows has just installed Python or Node.js and PATH is not refreshed, restart Windows and paste the same command again. Keep the generated `.env` file private.
+
 ## Quick start (fresh Windows)
 1. Install Git for Windows if it is not already installed.
 2. Clone this repository and enter its folder: `git clone https://github.com/Sibay12/TAKNA-AUTOMATION.git` then `cd TAKNA-AUTOMATION`.
