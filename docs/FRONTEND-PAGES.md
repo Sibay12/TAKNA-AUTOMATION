@@ -60,3 +60,9 @@ The frontend does not itself implement:
 - full autonomous AI execution, speech or video-generation pipelines.
 
 These need backend integrations and owner-approved credentials. The page copy intentionally identifies the download catalogue and contact configuration as pending rather than displaying fake working actions.
+
+
+## Neon conference showcase
+The owner workspace uses a dark navy / electric cyan / blue-violet visual system. Its meeting screen includes a six-tile illustrative participant grid, the 30-role agent selector, participant list, group chat and meeting controls. The settings screen includes General, AI Agents, Video Conference, Voice & Speech, Model & API, Integrations, Security, Users & Access, Updates and System navigation. The Admin Panel is opened separately from the conference header.
+
+Important implementation boundary: these are interactive frontend controls and visual participant tiles. They are not live AI video streams or human-grade animated avatars. Camera, microphone, recording and screen-sharing buttons are UI prototypes; actual media transport needs a WebRTC service, browser media permission handling and a signaling/backend layer. AI speech, lip-sync and animated avatar rendering need connected model, TTS and avatar-rendering services. Settings are not persisted unless a corresponding backend setting endpoint exists. The current chat/task form submits to the existing `/tasks` API.
