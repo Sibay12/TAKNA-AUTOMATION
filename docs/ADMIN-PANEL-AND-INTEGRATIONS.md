@@ -26,8 +26,8 @@ Create a Meta developer app and configure the applicable Facebook Login / Instag
 
 Meta app review, permission approval, business/account eligibility, and API limits may apply. Do not assume a personal Facebook profile can be published to as a Page.
 
-## WhatsApp
-WhatsApp delivery should use the WhatsApp Business Platform where possible. Set WHATSAPP_ACCESS_TOKEN and WHATSAPP_PHONE_NUMBER_ID in the server environment. Messaging templates, user opt-in and platform policies apply. Do not use browser-session scraping as the production integration.
+## WhatsApp personal account (QR pairing)
+The project now includes an optional unofficial WhatsApp Web QR bridge. It pairs one personal WhatsApp account by scanning a local QR code and sends videos only to the single WHATSAPP_TARGET_NUMBER configured on the local machine. See docs/WHATSAPP-WEB-PAIRING.md. This is not the official Business API, is not endorsed by Meta, can break after WhatsApp Web updates, and may risk account restrictions. Session data stays on the user's PC and is excluded from Git.
 
 ## Local secrets
 Copy .env.example to .env and fill values locally. Keep .env out of Git. For hosted deployments use the host's secret/environment-variable manager. Rotate any key that is accidentally committed.
