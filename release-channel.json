@@ -1,0 +1,13 @@
+{
+  "channel": "stable",
+  "version": "0.4.0",
+  "status": "FINAL",
+  "branch": "main",
+  "update_policy": "final-only",
+  "preserve": [
+    ".env",
+    "data/",
+    "whatsapp-web/.session/"
+  ],
+  "notes": "Only publish status FINAL after CI and release verification pass. The updater must refuse non-FINAL manifests."
+}
