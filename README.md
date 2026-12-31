@@ -56,3 +56,11 @@ The UI includes an Admin Panel tab for YouTube, Facebook Page, Instagram, WhatsA
 6. Optional publishing integrations with explicit permissions.
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+
+## Local PC and home Wi-Fi testing (before Cloudflare)
+- Run `scripts\\build-ui.ps1`, then `scripts\\start.ps1`.
+- Open `http://127.0.0.1:8000` on the host PC.
+- On a phone connected to the same trusted Wi-Fi, open the LAN URL printed by the start script (for example `http://192.168.1.25:8000`).
+- If Windows Firewall blocks access, run PowerShell as Administrator and execute `scripts\\allow-lan-firewall.ps1`. It allows port 8000 only on the Private profile.
+- Do not port-forward application ports on the router. Configure Cloudflare Tunnel only after LAN testing; see [docs/LOCAL-LAN-TESTING.md](docs/LOCAL-LAN-TESTING.md).
