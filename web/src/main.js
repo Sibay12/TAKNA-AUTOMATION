@@ -1,5 +1,7 @@
 import { mountAvatar } from './avatar.js';
 import './style.css';
+import './admin.css';
+import { mountAdmin } from './admin.js';
 
 const agents = [
  ['ALEX','AI CEO'],['SOPHIA','सचिव'],['MAX','Operations'],['ATLAS','Agent Manager'],['ORION','Approvals'],
@@ -11,7 +13,7 @@ const agents = [
 ];
 const app = document.querySelector('#app');
 app.innerHTML = `
-<header><div class="brand"><span class="logo">T</span><div><b>TAKNA AI</b><small>AUTONOMOUS HEADQUARTERS</small></div></div><div class="live"><i></i> LOCAL WORKSPACE</div><button class="camera" id="camera">◉ Camera OFF</button></header>
+<header><div class="brand"><span class="logo">T</span><div><b>TAKNA AI</b><small>AUTONOMOUS HEADQUARTERS</small></div></div><div class="live"><i></i> LOCAL WORKSPACE</div><button class="secondary-btn" id="admin-open">⚙ Admin Panel</button><button class="camera" id="camera">◉ Camera OFF</button></header>
 <main><aside><div class="side-title">AI TEAM <span>30</span></div><div id="agent-list" class="agent-list"></div></aside>
 <section class="meeting"><div class="meeting-top"><div><h1>AI Conference Room</h1><p>आप ALEX या किसी भी एजेंट से सीधे बात कर सकते हैं।</p></div><span class="private">🔒 PRIVATE SESSION</span></div>
 <div class="stage"><div class="avatar-wrap"><canvas id="avatar"></canvas><div class="avatar-name" id="avatar-name">ALEX <small>AI CEO</small></div><div class="avatar-state" id="avatar-state">● तैयार</div></div><div class="stage-info"><div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><h2 id="stage-title">ALEX आपका इंतज़ार कर रहा है</h2><p>3D avatar preview · बोलने और काम करने के संकेत</p><div class="typing" id="typing">ALEX लिख रहा है<span></span><span></span><span></span></div></div></div>
@@ -19,6 +21,7 @@ app.innerHTML = `
 <form id="task-form"><select id="target"><option value="ALEX">ALEX को भेजें</option></select><input id="prompt" placeholder="अपना निर्देश हिंदी में लिखें..." minlength="3" required><button type="submit">भेजें ➤</button></form>
 <div class="footnote">आपका कैमरा डिफ़ॉल्ट रूप से बंद है। यह डेमो अभी वास्तविक AI आवाज़ या असली 3D मानव मॉडल नहीं चलाता।</div>
 </section></main>`;
+const admin = mountAdmin();
 const list=document.querySelector('#agent-list'), target=document.querySelector('#target');
 agents.forEach(([name,role],i)=>{const b=document.createElement('button');b.className='agent'+(!i?' selected':'');b.innerHTML=`<span class="mini">${name.slice(0,1)}</span><span><b>${name}</b><small>${role}</small></span><i></i>`;b.onclick=()=>select(name,role,b);list.append(b);const o=document.createElement('option');o.value=name;o.textContent=name+' को भेजें';target.append(o);});
 let selected='ALEX', avatar=mountAvatar(document.querySelector('#avatar'));
