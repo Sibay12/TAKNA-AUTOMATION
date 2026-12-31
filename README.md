@@ -15,11 +15,14 @@ Designed to start on Windows 11 with 8 GB RAM and CPU-only hardware. Agents shar
 - Optional: Ollama for local language-model inference
 - FFmpeg (needed in a later video-rendering milestone)
 
-## Quick start
-1. Open PowerShell in this folder.
-2. Run: `powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1`
-3. Run: `powershell -ExecutionPolicy Bypass -File .\scripts\start.ps1`
-4. Open http://127.0.0.1:8000/docs
+## Quick start (Windows)
+1. Install Python 3.11+ and Node.js LTS.
+2. Open PowerShell in the repository folder.
+3. Run: `powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1`
+4. Run: `powershell -ExecutionPolicy Bypass -File .\scripts\build-ui.ps1` to build the website.
+5. Copy `.env.example` to `.env`, then set a private Login ID, a strong Password and a random `TAKNA_AUTH_SECRET` of at least 32 characters. Never commit `.env`.
+6. Run: `powershell -ExecutionPolicy Bypass -File .\scripts\start.ps1`
+7. Open http://127.0.0.1:8000. Use Owner Login to enter the private workspace.
 
 ## 3D conference UI prototype
 The `web/` folder contains the public multi-page website (Home, About, Capabilities, TAKNA AI, Products, Skills, Downloads, Projects, Contact), owner login, a Three.js procedural avatar placeholder, agent selector, task submission form and Admin Panel.
