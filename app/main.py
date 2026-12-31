@@ -5,6 +5,7 @@ import os
 import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
+from dotenv import load_dotenv
 from uuid import uuid4
 
 from fastapi import FastAPI, HTTPException
@@ -14,6 +15,7 @@ from app.integrations import integration_status
 from app.publishing import create_job, init_publishing_db
 
 ROOT = Path(__file__).resolve().parent.parent
+load_dotenv(ROOT / ".env")
 DATA_DIR = Path(os.environ.get("TAKNA_DATA_DIR", ROOT / "data"))
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 DB_PATH = DATA_DIR / "takna_automation.db"
