@@ -2,3 +2,5 @@
 .hidden{display:none!important}
 
 main:has(#admin-panel:not(.hidden)){display:block}
+
+.wa-pair{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin:16px 0}.wa-pair canvas{background:#fff;border-radius:10px;max-width:100%}.wa-pair strong{font-size:13px}.wa-pair p{font-size:11px;color:#a8bad2}
