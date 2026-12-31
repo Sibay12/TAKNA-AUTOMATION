@@ -70,7 +70,9 @@ if (-not (Test-Path $EnvPath)) {
     $SecretBytes = New-Object byte[] 48
     $Rng = New-Object Security.Cryptography.RNGCryptoServiceProvider
     try { $Rng.GetBytes($SecretBytes) } finally { $Rng.Dispose() }
-    $Secret = [Convert]::ToBase64String($SecretBytes).TrimEnd('=').Replace('+','-').Replace('/','_')
+    $Secret = [Convert]::ToBase64String($SecretBytes).TrimEnd([char]61)
+    $Secret = $Secret.Replace([string][char]43, [string][char]45)
+    $Secret = $Secret.Replace([string][char]47, [string][char]95)
     [Array]::Clear($SecretBytes,0,$SecretBytes.Length)
     $EnvContent = @"
 TAKNA_LOGIN_ID=$LoginId
