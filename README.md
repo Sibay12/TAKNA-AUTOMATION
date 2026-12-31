@@ -21,6 +21,14 @@ Designed to start on Windows 11 with 8 GB RAM and CPU-only hardware. Agents shar
 3. Run: `powershell -ExecutionPolicy Bypass -File .\scripts\start.ps1`
 4. Open http://127.0.0.1:8000/docs
 
+## 3D conference UI prototype
+The `web/` folder contains a lightweight Three.js avatar placeholder, agent selector, typing indicator, and task submission form.
+- Start the API with `scripts\\start.ps1`.
+- In another PowerShell window run `scripts\\start-ui.ps1` (requires Node.js LTS).
+- Edit the 3D placeholder in `web/src/avatar.js`; see `docs/3D-AVATAR-EDITING.md`.
+
+This is a procedural 3D-style placeholder, not a realistic rigged human avatar. Real GLB/GLTF models, facial blendshapes, TTS-driven viseme lip-sync, and live multi-agent conference audio are future milestones.
+
 ## API
 - `GET /health` — service health
 - `GET /agents` — list the 30 core agents
