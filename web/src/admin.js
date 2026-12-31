@@ -1,5 +1,5 @@
 import QRCode from 'qrcode';
-const API='http://127.0.0.1:8000';
+const API='';
 const WA='http://127.0.0.1:3031';
 const providers=[
  {id:'youtube',name:'YouTube',desc:'Google OAuth · YouTube Data API v3',icon:'▶'},
