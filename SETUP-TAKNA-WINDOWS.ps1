@@ -3,6 +3,22 @@ $ErrorActionPreference = "Stop"
 $Root = $PSScriptRoot
 Set-Location $Root
 function Test-Command { param([string]$Name) return [bool](Get-Command $Name -ErrorAction SilentlyContinue) }
+function Invoke-WithRetry {
+    param([string]$Label,[scriptblock]$Action,[int]$Attempts=3)
+    for ($Attempt=1; $Attempt -le $Attempts; $Attempt++) {
+        Write-Host "$Label (attempt $Attempt/$Attempts)..." -ForegroundColor Cyan
+        try {
+            & $Action
+            if ($LASTEXITCODE -eq 0) { return }
+            throw "$Label exited with code $LASTEXITCODE"
+        } catch {
+            if ($Attempt -ge $Attempts) { throw "$Label failed after $Attempts attempts. Last error: $($_.Exception.Message)" }
+            $Delay = [Math]::Min(15 * $Attempt,45)
+            Write-Warning "$Label failed. Retrying in $Delay seconds. $($_.Exception.Message)"
+            Start-Sleep -Seconds $Delay
+        }
+    }
+}
 Write-Host "TAKNA AI - Fresh Windows Setup" -ForegroundColor Cyan
 $pythonReady = $false
 if (Test-Command "py") { & py -3.11 --version *> $null; $pythonReady = ($LASTEXITCODE -eq 0) }
@@ -22,16 +38,12 @@ if (-not (Test-Path (Join-Path $Root ".venv\Scripts\python.exe"))) {
     if ($LASTEXITCODE -ne 0) { throw "Could not create Python virtual environment." }
 }
 $VenvPython = Join-Path $Root ".venv\Scripts\python.exe"
-& $VenvPython -m pip install --upgrade pip
-if ($LASTEXITCODE -ne 0) { throw "pip upgrade failed." }
-& $VenvPython -m pip install -r requirements.txt
-if ($LASTEXITCODE -ne 0) { throw "Python requirements installation failed." }
+Invoke-WithRetry "Upgrade pip" { & $VenvPython -m pip install --upgrade pip }
+Invoke-WithRetry "Install Python requirements" { & $VenvPython -m pip install -r requirements.txt }
 Push-Location (Join-Path $Root "web")
 try {
-    npm install
-    if ($LASTEXITCODE -ne 0) { throw "npm install failed." }
-    npm run build
-    if ($LASTEXITCODE -ne 0) { throw "Frontend production build failed." }
+    Invoke-WithRetry "Install frontend packages" { npm install }
+    Invoke-WithRetry "Build production frontend" { npm run build }
 } finally { Pop-Location }
 $EnvPath = Join-Path $Root ".env"
 if (-not (Test-Path $EnvPath)) {
