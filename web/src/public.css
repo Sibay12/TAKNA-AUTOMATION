@@ -60,3 +60,36 @@
  .hero h1{font-size:39px}.hero-tags{font-size:7px}
  .owner-login form{padding:20px}
 }
+
+
+/* TAKNA animated neon home experience */
+@keyframes takna-orbit-a{from{transform:rotate(-25deg)}to{transform:rotate(335deg)}}
+@keyframes takna-orbit-b{from{transform:rotate(35deg) scale(1)}to{transform:rotate(-325deg) scale(1.04)}}
+@keyframes takna-float{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-13px,0)}}
+@keyframes takna-float-reverse{0%,100%{transform:translate3d(0,0,0) rotate(-2deg)}50%{transform:translate3d(0,12px,0) rotate(2deg)}}
+@keyframes takna-glow{0%,100%{box-shadow:0 0 24px #08d9ed22,0 0 65px #6155f522}50%{box-shadow:0 0 42px #08d9ed66,0 0 100px #6155f544}}
+@keyframes takna-scan{0%{transform:translateY(-120%);opacity:0}15%{opacity:.5}85%{opacity:.5}100%{transform:translateY(220%);opacity:0}}
+@keyframes takna-drift{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(28px,-18px) scale(1.12)}}
+.public-site .hero{position:relative;isolation:isolate;overflow:hidden}
+.public-site .hero:before,.public-site .hero:after{content:"";position:absolute;z-index:-1;pointer-events:none;border-radius:50%;filter:blur(2px)}
+.public-site .hero:before{width:360px;height:360px;right:7%;top:9%;background:radial-gradient(circle,#1645a955 0,transparent 68%);animation:takna-drift 13s ease-in-out infinite}
+.public-site .hero:after{width:260px;height:260px;left:24%;bottom:-20%;background:radial-gradient(circle,#04d9e944 0,transparent 70%);animation:takna-drift 17s ease-in-out infinite reverse}
+.hero-visual{perspective:900px}
+.orbit-one{animation:takna-orbit-a 32s linear infinite}
+.orbit-two{animation:takna-orbit-b 42s linear infinite}
+.hero-core{animation:takna-float 5.8s ease-in-out infinite,takna-glow 5s ease-in-out infinite;transform-style:preserve-3d}
+.core-mark{animation:takna-glow 3.5s ease-in-out infinite}
+.float-tag{animation:takna-float 5s ease-in-out infinite}
+.tag-two{animation:takna-float-reverse 6.2s ease-in-out infinite}
+.tag-three{animation:takna-float 7s ease-in-out infinite .6s}
+.float-tag:before{content:"";display:inline-block;width:6px;height:6px;margin-right:7px;border-radius:50%;background:#11e2ee;box-shadow:0 0 12px #11e2ee;vertical-align:middle}
+.cap-card,.product-card,.value-grid article,.cap-detail-grid article{transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .35s,box-shadow .35s}
+.cap-card:hover,.product-card:hover,.value-grid article:hover,.cap-detail-grid article:hover{transform:translateY(-7px);border-color:#11dbea;box-shadow:0 16px 44px #087dd52b}
+.feature-art{position:relative;overflow:hidden}
+.feature-orbit{animation:takna-orbit-a 38s linear infinite}
+.feature-logo{animation:takna-float 6s ease-in-out infinite,takna-glow 5s ease-in-out infinite}
+.feature-art:after{content:"";position:absolute;left:0;right:0;top:0;height:45%;background:linear-gradient(transparent,#16dced18,transparent);animation:takna-scan 6s linear infinite;pointer-events:none}
+.pay-card{animation:takna-float-reverse 7s ease-in-out infinite}
+@media(hover:none){.cap-card:hover,.product-card:hover,.value-grid article:hover,.cap-detail-grid article:hover{transform:none}}
+@media(max-width:760px){.orbit-one{animation-duration:38s}.orbit-two{animation-duration:48s}.hero-core{animation-duration:7s,6s}.public-site .hero:before{right:-20%;top:12%;width:260px;height:260px}.public-site .hero:after{left:-18%;bottom:-5%;width:210px;height:210px}}
+@media(prefers-reduced-motion:reduce){.public-site *, .public-site *:before,.public-site *:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
