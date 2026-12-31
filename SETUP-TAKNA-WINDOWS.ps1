@@ -25,10 +25,27 @@ if (Test-Command "py") { & py -3.11 --version *> $null; $pythonReady = ($LASTEXI
 $nodeReady = (Test-Command "node") -and (Test-Command "npm")
 if (-not $pythonReady -or -not $nodeReady) {
     if (-not (Test-Command "winget")) { throw "Install Python 3.11 and Node.js LTS manually, then rerun this setup file." }
-    if (-not $pythonReady) { winget install --id Python.Python.3.11 -e --scope user --accept-package-agreements --accept-source-agreements; if ($LASTEXITCODE -ne 0) { throw "Python installation failed." } }
-    if (-not $nodeReady) { winget install --id OpenJS.NodeJS.LTS -e --scope user --accept-package-agreements --accept-source-agreements; if ($LASTEXITCODE -ne 0) { throw "Node.js installation failed." } }
-    Write-Host "Prerequisites installed. Close PowerShell, open a new window, and rerun this file." -ForegroundColor Green
-    exit 0
+    if (-not $pythonReady) {
+        winget install --id Python.Python.3.11 -e --scope user --accept-package-agreements --accept-source-agreements
+        if ($LASTEXITCODE -ne 0) { throw "Python installation failed." }
+    }
+    if (-not $nodeReady) {
+        Write-Host "Installing Node.js LTS from the winget community source..." -ForegroundColor Cyan
+        winget install --id OpenJS.NodeJS.LTS -e --source winget --accept-package-agreements --accept-source-agreements
+        $NodeInstallExit = $LASTEXITCODE
+        $env:Path = [Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [Environment]::GetEnvironmentVariable("Path","User") + ";" + $env:Path
+        $nodeReady = (Test-Command "node") -and (Test-Command "npm")
+        if (-not $nodeReady) {
+            if ($NodeInstallExit -ne 0) { throw "Node.js LTS could not be installed by winget. Please install the official Node.js LTS Windows x64 installer, then rerun this BAT file." }
+            throw "Node.js installer completed but node/npm are not on PATH. Restart Windows, then rerun this BAT file."
+        }
+    }
+    $env:Path = [Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [Environment]::GetEnvironmentVariable("Path","User") + ";" + $env:Path
+    Write-Host "Prerequisites installed. Continuing setup..." -ForegroundColor Green
+    $pythonReady = $false
+    if (Test-Command "py") { & py -3.11 --version *> $null; $pythonReady = ($LASTEXITCODE -eq 0) }
+    $nodeReady = (Test-Command "node") -and (Test-Command "npm")
+    if (-not $pythonReady -or -not $nodeReady) { throw "Python or Node.js is not available yet. Restart Windows and rerun this BAT file." }
 }
 py -3.11 --version
 node --version
