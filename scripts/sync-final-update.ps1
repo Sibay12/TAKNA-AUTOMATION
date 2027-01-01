@@ -26,9 +26,20 @@ try {
     Write-Host "Checking TAKNA FINAL release on GitHub..." -ForegroundColor Cyan
     $Manifest = Invoke-RestMethod -Uri $ManifestUrl -TimeoutSec 30
     if ($Manifest.status -ne "FINAL" -or $Manifest.update_policy -ne "final-only") {
-        throw "GitHub update channel is not marked FINAL. No files were changed."
+        Write-Host "No published FINAL update. Current TAKNA AI files will be kept." -ForegroundColor DarkGray
+        return
     }
-    Write-Host ("Available release: " + $Manifest.version) -ForegroundColor Green
+    $LocalManifestPath = Join-Path $ProjectRoot "release-channel.json"
+    if (Test-Path $LocalManifestPath) {
+        try {
+            $LocalManifest = Get-Content $LocalManifestPath -Raw | ConvertFrom-Json
+            if ($LocalManifest.version -eq $Manifest.version) {
+                Write-Host ("TAKNA AI is already current: " + $Manifest.version) -ForegroundColor Green
+                return
+            }
+        } catch { Write-Warning "Could not read installed version; continuing with update check." }
+    }
+    Write-Host ("FINAL update available: " + $Manifest.version) -ForegroundColor Green
     if ($CheckOnly) { return }
     Invoke-WebRequest -Uri $ArchiveUrl -OutFile $Zip -UseBasicParsing -TimeoutSec 180
     if (-not (Test-Path $Zip) -or (Get-Item $Zip).Length -lt 10000) { throw "GitHub source archive download was incomplete." }
