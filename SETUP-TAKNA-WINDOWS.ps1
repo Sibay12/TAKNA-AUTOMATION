@@ -152,7 +152,49 @@ TAKNA_DATA_DIR=
     $EscapedApiKey = $null
     $Secret = $null
     Write-Host "Private .env created. Do not upload it." -ForegroundColor Green
-} else { Write-Host "Existing .env found. It was left unchanged." -ForegroundColor Yellow }
+} else { Write-Host "Existing .env found. Preserving existing credentials and settings." -ForegroundColor Yellow }
+
+# Add missing OmniRoute defaults without overwriting any existing local setting.
+$EnvLines = @(Get-Content -LiteralPath $EnvPath -ErrorAction Stop)
+$Defaults = [ordered]@{
+    "OPENROUTER_BASE_URL" = "http://127.0.0.1:20128/v1"
+    "OPENROUTER_API_KEY" = ""
+    "OPENROUTER_MODEL" = "auto"
+}
+foreach ($Key in $Defaults.Keys) {
+    $Existing = $EnvLines | Where-Object { $_ -match ("^" + [regex]::Escape($Key) + "=") } | Select-Object -First 1
+    if (-not $Existing) {
+        Add-Content -LiteralPath $EnvPath -Value ($Key + "=" + $Defaults[$Key]) -Encoding UTF8
+        $EnvLines += ($Key + "=" + $Defaults[$Key])
+        Write-Host ("Added missing setting: " + $Key) -ForegroundColor Green
+    }
+}
+$KeyLine = $EnvLines | Where-Object { $_ -match '^OPENROUTER_API_KEY=' } | Select-Object -Last 1
+if ($KeyLine -match '^OPENROUTER_API_KEY=["'']?["'']?
+Write-Host "Start server: .\scripts\start.ps1"
+Write-Host "Open: http://127.0.0.1:8000"
+Write-Host "Use the LAN URL printed by start.ps1 on your phone."
+Write-Host "Do not create router port-forwarding for port 8000."
+if ($StartServer) { & (Join-Path $Root "scripts\start.ps1") }
+) {
+    Write-Host "OmniRoute local gateway key is not set. You can enter it now or skip and configure .env later." -ForegroundColor Cyan
+    $GatewaySecure = Read-Host "OmniRoute API key (optional)" -AsSecureString
+    if ($GatewaySecure.Length -gt 0) {
+        $GatewayBstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($GatewaySecure)
+        try { $GatewayKey = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($GatewayBstr) } finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($GatewayBstr) }
+        $EscapedGatewayKey = $GatewayKey.Replace('\\','\\\\').Replace('"','\\"')
+        $UpdatedLines = @(Get-Content -LiteralPath $EnvPath) | ForEach-Object {
+            if ($_ -match '^OPENROUTER_API_KEY=') { 'OPENROUTER_API_KEY="' + $EscapedGatewayKey + '"' } else { $_ }
+        }
+        $Utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+        [System.IO.File]::WriteAllLines($EnvPath, [string[]]$UpdatedLines, $Utf8NoBom)
+        $GatewayKey = $null
+        $EscapedGatewayKey = $null
+        Write-Host "OmniRoute key saved locally in .env." -ForegroundColor Green
+    }
+}
+Write-Host "OmniRoute endpoint: http://127.0.0.1:20128/v1 (change OPENROUTER_BASE_URL if your gateway uses another port)." -ForegroundColor Cyan
+Write-Host "Free upstream models still require an active provider/model connection in OmniRoute." -ForegroundColor Yellow
 Write-Host "Setup and production frontend build completed." -ForegroundColor Green
 Write-Host "Start server: .\scripts\start.ps1"
 Write-Host "Open: http://127.0.0.1:8000"
