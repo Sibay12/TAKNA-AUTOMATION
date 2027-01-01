@@ -4,6 +4,17 @@ if (-not (Test-Path ".\.venv\Scripts\python.exe")) {
   throw "पहले scripts\install.ps1 चलाएँ।"
 }
 
+# Apply only published FINAL updates before the local server starts.
+$Updater = Join-Path $PSScriptRoot "sync-final-update.ps1"
+if (Test-Path $Updater) {
+  try {
+    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $Updater
+    if ($LASTEXITCODE -ne 0) { Write-Warning "Update was not installed; continuing with current version." }
+  } catch {
+    Write-Warning ("GitHub update check failed; continuing with current version: " + $_.Exception.Message)
+  }
+}
+
 Write-Host ""
 Write-Host "TAKNA AI local server starting..." -ForegroundColor Cyan
 Write-Host "This server is reachable from this PC and your trusted home LAN."
