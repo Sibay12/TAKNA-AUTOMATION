@@ -41,6 +41,9 @@ document.querySelector('#logout').onclick=async()=>{try{await fetch('/auth/logou
 document.querySelector('#admin-open').onclick=()=>admin.open();
 const apiStatus=document.querySelector('#local-api-status');
 fetch('/health',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('Health check failed');return r.json();}).then(data=>{apiStatus.textContent=data.status==='ok'?'ONLINE':'UNKNOWN';apiStatus.className=data.status==='ok'?'green':'amber';}).catch(()=>{apiStatus.textContent='OFFLINE';apiStatus.className='amber';});
+const checkTaknaUpdates=async()=>{try{const response=await fetch('/updates/status',{cache:'no-store'});if(!response.ok)return;const update=await response.json();if(update.update_available){notice('TAKNA AI update '+update.latest_version+' is ready. Close TAKNA AI and run your existing INSTALL-TAKNA-WINDOWS.bat to install it. Your .env, data and WhatsApp session will be preserved.');}}catch{}};
+checkTaknaUpdates();
+setInterval(checkTaknaUpdates,30*60*1000);
 }
 async function bootstrap(){
  const appRoot=document.querySelector('#app');
