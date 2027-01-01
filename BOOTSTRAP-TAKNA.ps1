@@ -30,10 +30,33 @@ try {
         throw "GitHub archive did not contain the expected TAKNA setup file."
     }
     New-Item -ItemType Directory -Path $Project -Force | Out-Null
+
+    # Preserve local credentials, user data and WhatsApp linked-device session while refreshing source.
+    $PreserveRoot = Join-Path $TempRoot "preserved-local"
+    New-Item -ItemType Directory -Path $PreserveRoot -Force | Out-Null
+    foreach ($Relative in @(".env", "data", "whatsapp-web\.session")) {
+        $LocalPath = Join-Path $Project $Relative
+        if (Test-Path -LiteralPath $LocalPath) {
+            $SavedPath = Join-Path $PreserveRoot $Relative
+            $SavedParent = Split-Path -Parent $SavedPath
+            if ($SavedParent) { New-Item -ItemType Directory -Path $SavedParent -Force | Out-Null }
+            Copy-Item -LiteralPath $LocalPath -Destination $SavedPath -Recurse -Force
+        }
+    }
+
     Get-ChildItem -LiteralPath $Source.FullName -Force | ForEach-Object {
         Copy-Item -LiteralPath $_.FullName -Destination $Project -Recurse -Force
     }
-    Write-Host "Project source ready: $Project" -ForegroundColor Green
+    foreach ($Relative in @(".env", "data", "whatsapp-web\.session")) {
+        $SavedPath = Join-Path $PreserveRoot $Relative
+        if (Test-Path -LiteralPath $SavedPath) {
+            $LocalPath = Join-Path $Project $Relative
+            $LocalParent = Split-Path -Parent $LocalPath
+            if ($LocalParent) { New-Item -ItemType Directory -Path $LocalParent -Force | Out-Null }
+            Copy-Item -LiteralPath $SavedPath -Destination $LocalPath -Recurse -Force
+        }
+    }
+    Write-Host "Project source refreshed; .env, data and WhatsApp session preserved: $Project" -ForegroundColor Green
 
     $Setup = Join-Path $Project "SETUP-TAKNA-WINDOWS.ps1"
     & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $Setup
