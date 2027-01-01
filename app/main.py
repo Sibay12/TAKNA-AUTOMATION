@@ -128,6 +128,21 @@ def whatsapp_logout(_=Depends(require_login)):
 def health():
     return {"status": "ok", "project": "TAKNA-AUTOMATION", "access": "private-login"}
 
+@app.get("/updates/status")
+def update_status():
+    """Read-only GitHub release check; updates install on next application start."""
+    url = "https://raw.githubusercontent.com/Sibay12/TAKNA-AUTOMATION/main/release-channel.json"
+    try:
+        request = urllib.request.Request(url, headers={"Cache-Control": "no-cache", "User-Agent": "TAKNA-AI-Updater"})
+        with urllib.request.urlopen(request, timeout=8) as result:
+            remote = json.loads(result.read().decode("utf-8"))
+        local_path = ROOT / "release-channel.json"
+        local = json.loads(local_path.read_text(encoding="utf-8")) if local_path.exists() else {}
+        final = remote.get("status") == "FINAL" and remote.get("update_policy") == "final-only"
+        return {"status": "ok", "channel_status": remote.get("status", "UNKNOWN"), "installed_version": local.get("version", "unknown"), "latest_version": remote.get("version", "unknown"), "update_available": bool(final and remote.get("version") and remote.get("version") != local.get("version")), "install_policy": "next-restart"}
+    except Exception:
+        return {"status": "unavailable", "update_available": False, "message": "GitHub update check unavailable; current TAKNA AI remains running."}
+
 @app.post("/auth/login")
 def login(request: LoginRequest, response: Response):
     if not LOGIN_ID or not LOGIN_PASSWORD or not AUTH_SECRET or len(AUTH_SECRET) < 32:
